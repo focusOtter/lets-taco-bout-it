@@ -2,7 +2,7 @@
 
 Michael Liendo's very serious ten-slide case for street-style carne asada tacos.
 
-[Open the deck](https://lets-taco-bout-it.vercel.app)
+[Open the deck](https://lets-taco-bout-it-seven.vercel.app)
 
 ## Run it
 
