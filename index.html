@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0b">
+  <title>Let's Taco 'Bout It</title>
+  <meta name="description" content="Michael's very serious case for street-style carne asada tacos.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Let's Taco 'Bout It">
+  <meta property="og:description" content="Michael's very serious case for street-style carne asada tacos.">
+  <meta property="og:image" content="https://lets-taco-bout-it-seven.vercel.app/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Let's Taco 'Bout It in lime next to a plate of carne asada tacos.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    /* === FIXED 16:9 STAGE === */
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    .deck-viewport {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        background: var(--stage-bg, #000);
+    }
+
+    .deck-stage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        transform-origin: 0 0;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        display: block;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--slide-bg, #fff);
+    }
+
+    .slide.active,
+    .slide.visible {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        z-index: 1;
+    }
+
+    img,
+    video,
+    canvas,
+    svg {
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .deck-controls {
+        position: fixed;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        z-index: 1000;
+    }
+
+    @media print {
+        html,
+        body {
+            width: 1920px;
+            height: auto;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-viewport {
+            position: static;
+            overflow: visible;
+            background: #fff;
+        }
+
+        .deck-stage {
+            position: static;
+            width: auto;
+            height: auto;
+            transform: none !important;
+            background: none;
+        }
+
+        .slide {
+            position: relative;
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            pointer-events: auto !important;
+            width: 1920px;
+            height: 1080px;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .slide:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .deck-controls {
+            display: none !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    }
+
+    /* === VOLTAGE THEME === */
+    :root {
+      --stage-bg: #050505;
+      --slide-bg: #0a0a0b;
+      --ink: #f5f5f2;
+      --muted: #bdbdb4;
+      --line: #35352d;
+      --lime: #cbf24e;
+      --display: 'Bricolage Grotesque', sans-serif;
+      --sans: 'Hanken Grotesk', sans-serif;
+      --mono: 'Spline Sans Mono', monospace;
+      --expo: cubic-bezier(.16, 1, .3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { color: var(--ink); font-family: var(--sans); }
+    h1, h2, p { margin: 0; }
+    h1, h2 {
+      font-family: var(--display);
+      font-weight: 800;
+      font-optical-sizing: auto;
+      line-height: .9;
+      letter-spacing: -.045em;
+    }
+    h1 span, h2 span { display: block; }
+    strong { color: var(--lime); font-weight: inherit; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .deck-viewport { touch-action: none; }
+    .slide {
+      isolation: isolate;
+      background-image: radial-gradient(ellipse at 1% 100%, #171b0b 0, transparent 49%);
+    }
+    .photo {
+      position: absolute;
+      display: block;
+      object-fit: cover;
+      background: #191917;
+    }
+    .copy { position: absolute; z-index: 1; }
+    .note { font-size: 49px; line-height: 1.14; color: var(--muted); }
+    .rule { display: block; height: 9px; width: 124px; background: var(--lime); }
+    .reveal { opacity: 0; transform: translateY(24px); }
+    .active .reveal { animation: enter .57s var(--expo) both; }
+    .active .reveal + .reveal { animation-delay: .09s; }
+    @keyframes enter { to { opacity: 1; transform: none; } }
+
+    /* === COVER & THESIS === */
+    .cover .photo { left: 764px; top: 86px; width: 1074px; height: 908px; object-position: 54% center; }
+    .cover::after {
+      content: '';
+      position: absolute;
+      inset: 86px 82px 86px 764px;
+      background: linear-gradient(90deg, #0a0a0b 0%, transparent 27%);
+      pointer-events: none;
+    }
+    .cover .copy { top: 203px; left: 110px; }
+    .cover h1 { font-size: 192px; }
+    .cover .rule { margin-bottom: 52px; }
+    .cover .note { margin-top: 43px; font-size: 40px; }
+    .hero .photo { inset: 0; width: 100%; height: 100%; object-position: center 57%; }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #0a0a0b 4%, #0a0a0bf0 23%, #0a0a0b86 42%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero .copy { top: 255px; left: 110px; }
+    .hero h2 { font-size: 141px; }
+    .hero .note { margin-top: 44px; color: var(--ink); }
+
+    /* === RESET BEAT & TACO SHOWCASE === */
+    .manifesto { background: var(--lime); color: var(--slide-bg); }
+    .manifesto::before {
+      content: '';
+      position: absolute;
+      width: 527px;
+      height: 400px;
+      right: 24px;
+      top: 332px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 400'%3E%3Cg fill='none' stroke='%230a0a0b' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M48 298C54 185 153 110 263 110c102 0 180 67 190 166L48 298Zm58 41 335-20 12-43M84 237l41-18 25 4 22-37 43 15 32-27 30 25 37-18 20 33 46-3 32 29M302 62l17-38m26 50 35-23m-25 62 42-4'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+      transform: rotate(-12deg);
+    }
+    .manifesto .copy { left: 110px; top: 225px; }
+    .manifesto h2 { font-size: 166px; }
+    .manifesto .note { margin-top: 50px; color: var(--slide-bg); }
+    .feature .photo { top: 85px; right: 85px; width: 1040px; height: 910px; }
+    .feature .copy { top: 50%; left: 110px; width: 615px; transform: translateY(-50%); }
+    .feature h2 { font-size: 139px; }
+    .feature .rule { margin-bottom: 48px; }
+    .feature .note { margin-top: 40px; }
+    .feature.flip .photo { left: 85px; right: auto; }
+    .feature.flip .copy { left: 1205px; width: 630px; }
+
+    /* === BUILD & FINALE === */
+    .build .copy { left: 110px; top: 166px; width: 755px; }
+    .build h2 { font-size: 133px; }
+    .build .photo {
+      top: 123px;
+      right: 98px;
+      width: 874px;
+      height: 834px;
+      border-radius: 50%;
+      border: 2px solid var(--line);
+    }
+    .steps { list-style: none; margin: 54px 0 0; padding: 0; font-size: 47px; line-height: 1.14; }
+    .steps li { border-top: 1px solid var(--line); padding: 25px 0; }
+    .steps b { color: var(--lime); }
+    .bite .copy { top: 204px; }
+    .bite h2 { font-size: 121px; }
+    .bite .photo { object-position: 72% center; }
+    .bite .note { max-width: 725px; }
+    .closing::before { opacity: .9; right: 45px; top: 305px; width: 620px; }
+    .closing .copy { top: 238px; }
+    .closing h2 { font-size: 186px; }
+
+    /* === PRESENTATION CONTROLS === */
+    .deck-controls {
+      bottom: max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid #fafaf334;
+      border-radius: 100px;
+      color: var(--ink);
+      background: #121212eb;
+      font-family: var(--mono);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .deck-controls button, .edit-tools button {
+      border: 0;
+      border-radius: 100px;
+      background: transparent;
+      color: var(--ink);
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .deck-controls button:hover:not(:disabled), .edit-tools button:hover { background: var(--lime); color: var(--slide-bg); }
+    .deck-controls button:disabled { opacity: .4; cursor: default; }
+    .deck-controls output { min-width: 74px; text-align: center; }
+    .deck-controls svg { display: block; width: 20px; height: 20px; margin: auto; }
+    .edit-hotzone { position: fixed; z-index: 1001; top: 0; left: 0; width: 56px; height: 56px; }
+    .edit-tools {
+      position: fixed;
+      z-index: 1002;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      gap: 4px;
+      background: #121212;
+      border-radius: 100px;
+      font: 13px var(--mono);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .edit-tools.show, .edit-tools:focus-within { opacity: 1; pointer-events: auto; }
+    .edit-tools button { padding-inline: 13px; }
+    [contenteditable] { outline: 2px dashed currentColor; outline-offset: 4px; }
+    @media print {
+      .slide { print-color-adjust: exact; }
+      .reveal { opacity: 1; transform: none; animation: none !important; }
+      .edit-hotzone, .edit-tools { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck-viewport" aria-label="Let's Taco 'Bout It slide deck">
+    <div class="deck-stage">
+      <section class="slide cover active" aria-labelledby="cover-title">
+        <img class="photo" src="assets/true.jpeg" width="2048" height="1365" alt="Michael speaking at the AI Engineer Code Summit">
+        <div class="copy">
+          <i class="rule" aria-hidden="true"></i>
+          <h1 id="cover-title" class="reveal"><span data-edit>Let's Taco</span> <span><strong data-edit>'Bout It</strong></span></h1>
+          <p class="note reveal" data-edit>Michael Liendo</p>
+        </div>
+      </section>
+
+      <section class="slide hero" aria-labelledby="thesis-title" inert>
+        <img class="photo" src="assets/asada.webp" width="1536" height="1024" alt="Grilled steak street tacos with cilantro, onion, lime and salsa">
+        <div class="copy">
+          <h2 id="thesis-title" class="reveal"><span data-edit>Street-style</span> <span><strong data-edit>carne asada</strong></span> <span data-edit>is the best.</span></h2>
+          <p class="note reveal" data-edit>Yes, I came here to take sides.</p>
+        </div>
+      </section>
+
+      <section class="slide manifesto" aria-labelledby="truce-title" inert>
+        <div class="copy">
+          <h2 id="truce-title" class="reveal"><span data-edit>Your favorite</span> <span data-edit>can be different.</span></h2>
+          <p class="note reveal" data-edit>More tacos for all of us. Let's meet the competition.</p>
+        </div>
+      </section>
+
+      <section class="slide feature" aria-labelledby="pastor-title" inert>
+        <img class="photo" src="assets/pastor.webp" width="1024" height="1024" alt="Al pastor tacos with roasted pork and golden chunks of pineapple">
+        <div class="copy">
+          <i class="rule" aria-hidden="true"></i>
+          <h2 id="pastor-title" class="reveal"><span data-edit>Al <strong>pastor.</strong></span></h2>
+          <p class="note reveal" data-edit>Spit-roasted pork. Sweet pineapple. I get it.</p>
+        </div>
+      </section>
+
+      <section class="slide feature flip" aria-labelledby="birria-title" inert>
+        <img class="photo" src="assets/birria.webp" width="1024" height="1024" alt="Crisp beef birria tacos with melted cheese and a bowl of consommé">
+        <div class="copy">
+          <i class="rule" aria-hidden="true"></i>
+          <h2 id="birria-title" class="reveal"><strong data-edit>Birria.</strong></h2>
+          <p class="note reveal" data-edit>Crunchy shell. Fall-apart beef. Dip it.</p>
+        </div>
+      </section>
+
+      <section class="slide feature" aria-labelledby="fish-title" inert>
+        <img class="photo" src="assets/baja.webp" width="1024" height="1024" alt="Baja fish tacos with golden battered fish, purple cabbage and crema">
+        <div class="copy">
+          <i class="rule" aria-hidden="true"></i>
+          <h2 id="fish-title" class="reveal"><span data-edit>Baja fish</span> <span><strong data-edit>tacos.</strong></span></h2>
+          <p class="note reveal" data-edit>Crispy fish and cold slaw. Throw in some crema.</p>
+        </div>
+      </section>
+
+      <section class="slide feature flip" aria-labelledby="carnitas-title" inert>
+        <img class="photo" src="assets/carnitas.webp" width="1024" height="1024" alt="Carnitas tacos with shredded pork, chopped cilantro and diced onion">
+        <div class="copy">
+          <i class="rule" aria-hidden="true"></i>
+          <h2 id="carnitas-title" class="reveal"><strong data-edit>Carnitas.</strong></h2>
+          <p class="note reveal" data-edit>Slow-cooked pork. I'm here for those crispy edges.</p>
+        </div>
+      </section>
+
+      <section class="slide build" aria-labelledby="build-title" inert>
+        <img class="photo" src="assets/the-build.webp" width="1024" height="1024" alt="Overhead view of a steak taco on two corn tortillas with a lime wedge and salsa">
+        <div class="copy">
+          <h2 id="build-title" class="reveal"><span data-edit>Here's my</span> <span><strong data-edit>order.</strong></span></h2>
+          <ol class="steps reveal">
+            <li data-edit><b>Double corn tortillas.</b> Pile on the carne asada.</li>
+            <li data-edit>Cilantro. Onion. A little Chihuahua cheese.</li>
+            <li data-edit>Finish with lime and salsa.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="slide hero bite" aria-labelledby="bite-title" inert>
+        <img class="photo" src="assets/final-bite.webp" width="1536" height="1024" alt="Close-up of charred carne asada and cilantro in a corn tortilla">
+        <div class="copy">
+          <h2 id="bite-title" class="reveal"><span data-edit>Three reasons.</span> <span><strong data-edit>One bite.</strong></span></h2>
+          <p class="note reveal" data-edit>Charred steak. Crunchy onion and a hit of lime. And the second tortilla keeps it all in your hand.</p>
+        </div>
+      </section>
+
+      <section class="slide manifesto closing" aria-labelledby="close-title" inert>
+        <div class="copy">
+          <h2 id="close-title" class="reveal"><span data-edit>Double up.</span> <span data-edit>Debate later.</span></h2>
+          <p class="note reveal" data-edit>Who's getting tacos?</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="deck-controls" aria-label="Presentation controls">
+    <button type="button" data-prev aria-label="Previous slide" title="Previous slide (←)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <output aria-live="polite"></output>
+    <button type="button" data-next aria-label="Next slide" title="Next slide (→)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <div class="edit-hotzone" aria-hidden="true"></div>
+  <div class="edit-tools">
+    <button type="button" data-toggle-edit aria-pressed="false" title="Toggle local editing (E)">Edit</button>
+    <button type="button" data-export hidden>Export HTML</button>
+    <button type="button" data-reset hidden>Reset edits</button>
+  </div>
+
+  <script>
+    // === FIXED STAGE, INPUT & SLIDE STATE ===
+    class SlidePresentation {
+      constructor() {
+        this.stage = document.querySelector('.deck-stage');
+        this.slides = [...this.stage.querySelectorAll('.slide')];
+        this.prev = document.querySelector('[data-prev]');
+        this.next = document.querySelector('[data-next]');
+        this.counter = document.querySelector('.deck-controls output');
+        this.index = 0;
+        this.scale();
+        this.show(this.hashIndex());
+        window.addEventListener('resize', () => this.scale());
+        window.addEventListener('hashchange', () => this.show(this.hashIndex()));
+        this.prev.addEventListener('click', () => this.go(-1));
+        this.next.addEventListener('click', () => this.go(1));
+        document.addEventListener('keydown', (event) => this.key(event));
+
+        let lastWheel = -Infinity;
+        this.stage.parentElement.addEventListener('wheel', (event) => {
+          if (this.editing || event.ctrlKey || Math.abs(event.deltaY) < 8) return;
+          if (performance.now() - lastWheel > 430) this.go(Math.sign(event.deltaY));
+          lastWheel = performance.now();
+        }, { passive: true });
+
+        let touch;
+        this.stage.parentElement.addEventListener('pointerdown', (event) => {
+          if (event.pointerType === 'touch' && event.isPrimary && !this.editing) {
+            touch = [event.clientX, event.clientY];
+          }
+        });
+        this.stage.parentElement.addEventListener('pointercancel', () => { touch = undefined; });
+        this.stage.parentElement.addEventListener('pointerup', (event) => {
+          if (!touch || event.pointerType !== 'touch' || !event.isPrimary) return;
+          const [startX, startY] = touch;
+          touch = undefined;
+          const dx = event.clientX - startX;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(event.clientY - startY)) this.go(-Math.sign(dx));
+        });
+      }
+
+      scale() {
+        const { clientWidth, clientHeight } = this.stage.parentElement;
+        const scale = Math.min(clientWidth / 1920, clientHeight / 1080);
+        const left = (clientWidth - 1920 * scale) / 2;
+        const top = (clientHeight - 1080 * scale) / 2;
+        this.stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+      }
+
+      hashIndex() {
+        const match = /^#slide-(\d+)$/.exec(window.location.hash);
+        return match ? Math.max(0, Math.min(Number(match[1]) - 1, this.slides.length - 1)) : 0;
+      }
+
+      show(index, updateHash = false) {
+        this.index = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === this.index);
+          slide.inert = i !== this.index;
+        });
+        this.prev.disabled = this.index === 0;
+        this.next.disabled = this.index === this.slides.length - 1;
+        this.counter.textContent = `${this.index + 1} / ${this.slides.length}`;
+        if (updateHash) history.replaceState(null, '', `#slide-${this.index + 1}`);
+      }
+
+      go(direction) { this.show(this.index + direction, true); }
+
+      key(event) {
+        if (event.target.isContentEditable || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === ' ' && event.target.closest('button')) return;
+        const actions = {
+          ArrowRight: () => this.go(1), ArrowDown: () => this.go(1), PageDown: () => this.go(1),
+          ' ': () => this.go(event.shiftKey ? -1 : 1),
+          ArrowLeft: () => this.go(-1), ArrowUp: () => this.go(-1), PageUp: () => this.go(-1),
+          Home: () => this.show(0, true), End: () => this.show(this.slides.length - 1, true),
+        };
+        if (!Object.hasOwn(actions, event.key)) return;
+        event.preventDefault();
+        actions[event.key]();
+      }
+    }
+
+    // === LOCAL EDIT MODE ===
+    const deck = new SlidePresentation();
+    const editTools = document.querySelector('.edit-tools');
+    const hotzone = document.querySelector('.edit-hotzone');
+    const toggle = document.querySelector('[data-toggle-edit]');
+    const exportButton = document.querySelector('[data-export]');
+    const resetButton = document.querySelector('[data-reset]');
+    const editKey = 'lets-taco-bout-it:edits:v1';
+    const fields = [...deck.stage.querySelectorAll('[data-edit]')];
+    const source = fields.map((field) => field.innerHTML);
+    let edits = {};
+    try { edits = JSON.parse(localStorage.getItem(editKey)) || {}; } catch {}
+
+    fields.forEach((field, index) => {
+      if (typeof edits[index] === 'string') field.textContent = edits[index];
+      field.addEventListener('input', () => {
+        edits[index] = field.textContent;
+        try { localStorage.setItem(editKey, JSON.stringify(edits)); } catch {}
+      });
+    });
+
+    function toggleEdit() {
+      deck.editing = !deck.editing;
+      fields.forEach((field) => {
+        if (deck.editing) field.contentEditable = 'plaintext-only';
+        else field.removeAttribute('contenteditable');
+      });
+      toggle.textContent = deck.editing ? 'Done' : 'Edit';
+      toggle.setAttribute('aria-pressed', String(deck.editing));
+      exportButton.hidden = resetButton.hidden = !deck.editing;
+      if (deck.editing) editTools.classList.add('show');
+    }
+
+    let hideEdit;
+    for (const element of [hotzone, editTools]) {
+      element.addEventListener('mouseenter', () => {
+        clearTimeout(hideEdit);
+        editTools.classList.add('show');
+      });
+      element.addEventListener('mouseleave', () => {
+        hideEdit = setTimeout(() => {
+          if (!deck.editing) editTools.classList.remove('show');
+        }, 400);
+      });
+    }
+    toggle.addEventListener('click', toggleEdit);
+    hotzone.addEventListener('click', toggleEdit);
+    document.addEventListener('keydown', (event) => {
+      if (event.key.toLowerCase() === 'e' && !event.target.isContentEditable &&
+          !event.repeat && !event.altKey && !event.ctrlKey && !event.metaKey) toggleEdit();
+    });
+    resetButton.addEventListener('click', () => {
+      fields.forEach((field, index) => { field.innerHTML = source[index]; });
+      edits = {};
+      try { localStorage.removeItem(editKey); } catch {}
+    });
+    exportButton.addEventListener('click', () => {
+      const copy = document.documentElement.cloneNode(true);
+      copy.querySelectorAll('[contenteditable]').forEach((field) => field.removeAttribute('contenteditable'));
+      copy.querySelector('.deck-stage').removeAttribute('style');
+      copy.querySelectorAll('.slide').forEach((slide, index) => {
+        slide.classList.toggle('active', index === 0);
+        slide.inert = index !== 0;
+      });
+      copy.querySelector('.edit-tools').classList.remove('show');
+      copy.querySelector('[data-toggle-edit]').textContent = 'Edit';
+      copy.querySelector('[data-toggle-edit]').setAttribute('aria-pressed', 'false');
+      copy.querySelectorAll('[data-export], [data-reset]').forEach((button) => { button.hidden = true; });
+      const url = URL.createObjectURL(new Blob(['<!doctype html>\n', copy.outerHTML], { type: 'text/html' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'lets-taco-bout-it.html';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>

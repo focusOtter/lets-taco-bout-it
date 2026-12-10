@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the taco deck is served</title>
+  <style>
+    body { margin: 0; background: #0a0a0b; color: #f5f5f2; font-family: sans-serif; }
+    svg { display: block; width: 100%; max-width: 920px; margin: auto; }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 230" role="img" aria-labelledby="architecture-title architecture-desc">
+    <title id="architecture-title">How the taco deck is served</title>
+    <desc id="architecture-desc">The GitHub repository holds the deck and its images, Vercel serves them as static files, and the browser handles presentation and navigation.</desc>
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="m1 1 6 3-6 3" fill="none" stroke="#bdbdb4" stroke-linejoin="round"/>
+      </marker>
+    </defs>
+    <rect width="920" height="230" fill="#0a0a0b"/>
+    <text x="28" y="50" font-size="24" font-weight="700" fill="#f5f5f2">How the taco deck is served</text>
+    <g stroke="#bdbdb4" stroke-width="1.4" marker-end="url(#arrow)">
+      <path d="M268 149H337"/>
+      <path d="M582 149H651"/>
+    </g>
+    <g stroke="#35352d" fill="#171716">
+      <rect x="28" y="97" width="240" height="104" rx="8"/>
+      <rect x="340" y="97" width="242" height="104" rx="8" stroke="#cbf24e" fill="#171b0b"/>
+      <rect x="654" y="97" width="238" height="104" rx="8"/>
+    </g>
+    <g fill="#f5f5f2" font-size="20" font-weight="700">
+      <text x="49" y="140">GitHub repository</text>
+      <text x="361" y="140" fill="#cbf24e">Vercel</text>
+      <text x="675" y="140">Browser</text>
+    </g>
+    <g fill="#bdbdb4" font-size="15">
+      <text x="49" y="170">index.html + assets/</text>
+      <text x="361" y="170">Serves static files</text>
+      <text x="675" y="170">Scales and runs the deck</text>
+    </g>
+  </svg>
+</body>
+</html>
